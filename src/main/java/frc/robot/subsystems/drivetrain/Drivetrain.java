@@ -6,6 +6,7 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import com.ctre.phoenix6.hardware.Pigeon2;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 
 public class Drivetrain {
@@ -18,12 +19,12 @@ public class Drivetrain {
     private final Translation2d m_backLeftLocation = new Translation2d(-0.381, 0.381);
     private final Translation2d m_backRightLocation = new Translation2d(-0.381, -0.381);
 
-    private final SwerveModule m_frontLeft = new SwerveModule(0, 0, 0);
-    private final SwerveModule m_frontRight = new SwerveModule(0, 0, 0);
-    private final SwerveModule m_backLeft = new SwerveModule(0, 0, 0);
-    private final SwerveModule m_backRight = new SwerveModule(0, 0, 0);
+    private final SwerveModule m_frontLeft = new SwerveModule(46, 56, 36);
+    private final SwerveModule m_frontRight = new SwerveModule(47, 57, 37);
+    private final SwerveModule m_backLeft = new SwerveModule(48, 58, 38);
+    private final SwerveModule m_backRight = new SwerveModule(49, 59, 39);
 
-    private final Pigeon2 m_gyro = new Pigeon2(0);
+    private final Pigeon2 m_gyro = new Pigeon2(62);
 
     private final SwerveDriveKinematics m_kinematics =
       new SwerveDriveKinematics(
@@ -42,7 +43,15 @@ public class Drivetrain {
 
     public Drivetrain() {
         m_gyro.reset();
-  }
+    }
+    
+    public void getSmartDashboard() {
+        SmartDashboard.putNumber("Front left encoder", m_frontLeft.getTurningEncoderPosition());
+        SmartDashboard.putNumber("Front right encoder", m_frontRight.getTurningEncoderPosition());
+        SmartDashboard.putNumber("Back left encoder", m_backLeft.getTurningEncoderPosition());
+        SmartDashboard.putNumber("Back right encoder", m_backRight.getTurningEncoderPosition());
+        SmartDashboard.putNumber("Pidgeon", m_gyro.getYaw().refresh().getValueAsDouble());
+      }
 
     /**
    * Method to drive the robot using joystick info.
