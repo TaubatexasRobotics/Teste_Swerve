@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.drivetrain.Drivetrain;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -17,6 +18,7 @@ import frc.robot.subsystems.drivetrain.Drivetrain;
 public class Robot extends TimedRobot {
   private Command m_autonomousCommand;
   private Drivetrain m_drivetrain;
+  private CommandXboxController m_Controller;
 
   private final RobotContainer m_robotContainer;
 
@@ -28,7 +30,9 @@ public class Robot extends TimedRobot {
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
     // autonomous chooser on the dashboard.
     m_robotContainer = new RobotContainer();
-    m_drivetrain = new Drivetrain();
+    m_Controller = new CommandXboxController(0);
+    m_drivetrain = new Drivetrain(m_Controller);
+    m_Controller.a().whileTrue(m_drivetrain.driveTestCommand(0.2));
   }
 
   /**

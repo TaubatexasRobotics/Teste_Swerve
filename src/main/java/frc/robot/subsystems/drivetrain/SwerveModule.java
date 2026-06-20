@@ -59,17 +59,37 @@ public class SwerveModule {
       int turningEncoderID) {
     m_driveMotor = new TalonFX(driveMotorAndEncoderID);
     m_turningMotor = new SparkMax(turningMotorID, MotorType.kBrushless);
-
+    m_driveMotor.setPosition(0.0);
     m_turningEncoder = new CANcoder(turningEncoderID);
 
 }
+  /**
+   * Sets the desired state for the module.
+   *
+   * @param power The value of Power have to be between -1 and 1.
+   */
+  public void driveModule(Double power) {
+    m_driveMotor.set(power);
+  
+  }
+    /**
+     * Absolute Position of the device. The possible range is documented
+     * below; however, the exact expected range is determined by the
+     * AbsoluteSensorDiscontinuityPoint. This position is affected by the
+     * MagnetSensor configs and the user-set position via setPosition().
+     */
 
   public Double getTurningEncoderPosition() {
-    return m_turningEncoder.getAbsolutePosition().getValueAsDouble();
+    return m_turningEncoder.getAbsolutePosition().refresh().getValueAsDouble();
   }
-
-  public Double getDriveEncoderVelocity() {
-    return m_driveMotor.getVelocity().refresh().getValueAsDouble();
+      /**
+     * Position of the device in mechanism rotations. This can be the
+     * position of a remote sensor and is affected by the
+     * RotorToSensorRatio and SensorToMechanismRatio configs, as well as
+     * calls to setPosition.
+    */
+  public Double getDriveEncoderPosition() {
+    return m_driveMotor.getPosition().refresh().getValueAsDouble();
   }
 
   public Distance getMechanismDistance() {
