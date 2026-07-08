@@ -12,8 +12,6 @@ import static edu.wpi.first.units.Units.Meters;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.hardware.CANcoder;
-import com.ctre.phoenix6.configs.CANcoderConfiguration;
-import com.ctre.phoenix6.configs.CANcoderConfigurator;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
@@ -27,15 +25,15 @@ public class SwerveModule {
     private final TalonFX m_driveMotor;
     private final SparkMax m_turningMotor;
 
-    private final  CANcoder m_turningEncoder;
+    private final CANcoder m_turningEncoder;
 
         // Gains are for example purposes only - must be determined for your own robot!
-    private final PIDController m_drivePIDController = new PIDController(1, 0, 0);
+    private final PIDController m_drivePIDController = new PIDController(0.04, 0, 0);
 
     // Gains are for example purposes only - must be determined for your own robot!
     private final ProfiledPIDController m_turningPIDController =
         new ProfiledPIDController(
-            1,
+            2,
             0,
             0,
             new TrapezoidProfile.Constraints(
@@ -58,10 +56,9 @@ public class SwerveModule {
       int turningMotorID,
       int turningEncoderID) {
     m_driveMotor = new TalonFX(driveMotorAndEncoderID);
-    m_turningMotor = new SparkMax(turningMotorID, MotorType.kBrushless);
     m_driveMotor.setPosition(0.0);
+    m_turningMotor = new SparkMax(turningMotorID, MotorType.kBrushless);
     m_turningEncoder = new CANcoder(turningEncoderID);
-
 }
   /**
    * Sets the desired state for the module.
@@ -70,7 +67,6 @@ public class SwerveModule {
    */
   public void driveModule(Double power) {
     m_driveMotor.set(power);
-  
   }
     /**
      * Absolute Position of the device. The possible range is documented
@@ -88,35 +84,42 @@ public class SwerveModule {
      * RotorToSensorRatio and SensorToMechanismRatio configs, as well as
      * calls to setPosition.
     */
-  public Double getDriveEncoderPosition() {
+  
+    public Double getDriveEncoderPosition() {
     return m_driveMotor.getPosition().refresh().getValueAsDouble();
   }
 
-  public Distance getMechanismDistance() {
-      double motorRotations = m_driveMotor.getPosition().refresh().getValueAsDouble();
-      double distanceInMeters = (motorRotations * kWheelRadius * 2 * Math.PI) / KgearRatio;
-      
-      return Meters.of(distanceInMeters);}
-
-    public Double getMetersPerSec() {
-      double motorRotations = m_driveMotor.getVelocity().refresh().getValueAsDouble();
-      double distanceInMetersPerSecond = (motorRotations * kWheelRadius * 2 * Math.PI) / KgearRatio;
-
-      return distanceInMetersPerSecond;
-    }
-
+  /**
+   * Returns the current mechanism distance.
+   */
+  
+   public Distance getMechanismDistance() {
+    double motorRotations = m_driveMotor.getPosition().refresh().getValueAsDouble();
+    double distanceInMeters = (motorRotations * kWheelRadius * 2 * Math.PI) / KgearRatio;
+    return Meters.of(distanceInMeters);
+  }
+  
+  /**
+   * Returns the current meters per second.
+   */
+  
+   public Double getMetersPerSec() {
+    double motorRotations = m_driveMotor.getVelocity().refresh().getValueAsDouble();
+    double distanceInMetersPerSecond = (motorRotations * kWheelRadius * 2 * Math.PI) / KgearRatio;
+    return distanceInMetersPerSecond;
+  }
 
   /**
    * Returns the current state of the module.
    *
    * @return The current state of the module.
    */
-
+  
   public SwerveModuleState getState() {
     return new SwerveModuleState(
-        this.getMetersPerSec(), new Rotation2d(m_turningEncoder.getAbsolutePosition().refresh().getValue()));
+    this.getMetersPerSec(), 
+    new Rotation2d(m_turningEncoder.getAbsolutePosition().refresh().getValue()));
   }
-
 
   /**
    * Returns the current position of the module.
@@ -129,13 +132,12 @@ public class SwerveModule {
     this.getMechanismDistance(), new Rotation2d(m_turningEncoder.getAbsolutePosition().refresh().getValue()));
   }
 
-
-
   /**
    * Sets the desired state for the module.
    *
    * @param desiredState Desired state with speed and angle.
    */
+
   public void setDesiredState(SwerveModuleState desiredState) {
     Rotation2d encoderRotation = new Rotation2d(m_turningEncoder.getAbsolutePosition().refresh().getValue());
     
@@ -156,7 +158,7 @@ public class SwerveModule {
     // Calculate the turning motor output from the turning PID controller.
     final double turnOutput =
         m_turningPIDController.calculate(
-            m_turningEncoder.getAbsolutePosition().refresh().getValueAsDouble() * Math.PI, desiredState.angle.getRadians());
+            m_turningEncoder.getAbsolutePosition().refresh().getValueAsDouble() * 2 * Math.PI, desiredState.angle.getRadians());
 
     final double turnFeedforward =
         m_turnFeedforward.calculate(m_turningPIDController.getSetpoint().velocity);
@@ -165,4 +167,3 @@ public class SwerveModule {
     m_turningMotor.setVoltage(turnOutput + turnFeedforward);
     }
 }
-

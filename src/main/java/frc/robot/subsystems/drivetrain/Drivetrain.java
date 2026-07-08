@@ -5,6 +5,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveDriveOdometry;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -28,6 +29,11 @@ public class Drivetrain extends SubsystemBase {
     private final SwerveModule m_frontRight = new SwerveModule(47, 57, 37);
     private final SwerveModule m_backLeft = new SwerveModule(48, 58, 38);
     private final SwerveModule m_backRight = new SwerveModule(49, 59, 39);
+
+    private static SwerveModuleState frontLeftState = new SwerveModuleState();
+    private static SwerveModuleState frontRightState = new SwerveModuleState();
+    private static SwerveModuleState backLeftState = new SwerveModuleState();
+    private static SwerveModuleState backRightState = new SwerveModuleState();
 
     private final Pigeon2 m_gyro = new Pigeon2(62);
 
@@ -67,15 +73,20 @@ public class Drivetrain extends SubsystemBase {
     }
     
     public void getSmartDashboard() {
-        SmartDashboard.putNumber("Front left turning encoder", m_frontLeft.getTurningEncoderPosition());
-        SmartDashboard.putNumber("Front right turning encoder", m_frontRight.getTurningEncoderPosition());
-        SmartDashboard.putNumber("Back left turning encoder", m_backLeft.getTurningEncoderPosition());
-        SmartDashboard.putNumber("Back right turning encoder", m_backRight.getTurningEncoderPosition());
+        SmartDashboard.putNumber("Front left turning encoder", m_frontLeft.getTurningEncoderPosition() * Math.PI * 2);
+        SmartDashboard.putNumber("Front right turning encoder", m_frontRight.getTurningEncoderPosition() * Math.PI * 2);
+        SmartDashboard.putNumber("Back left turning encoder", m_backLeft.getTurningEncoderPosition() * Math.PI * 2);
+        SmartDashboard.putNumber("Back right turning encoder", m_backRight.getTurningEncoderPosition() * Math.PI * 2);
 
         SmartDashboard.putNumber("Front left driver encoder", m_frontLeft.getDriveEncoderPosition());
         SmartDashboard.putNumber("Front right driver encoder", m_frontRight.getDriveEncoderPosition());
         SmartDashboard.putNumber("Back left driver encoder", m_backLeft.getDriveEncoderPosition());
         SmartDashboard.putNumber("Back right driver encoder", m_backRight.getDriveEncoderPosition());
+
+        SmartDashboard.putNumber("setpoint frontleft", frontLeftState.angle.getRadians());
+        SmartDashboard.putNumber("setpoint frontright", frontRightState.angle.getRadians());
+        SmartDashboard.putNumber("setpoint backleft", backLeftState.angle.getRadians());
+        SmartDashboard.putNumber("setpoin backright", backRightState.angle.getRadians());
 
         SmartDashboard.putNumber("Pidgeon", m_gyro.getYaw().refresh().getValueAsDouble());
       }
@@ -104,6 +115,12 @@ public class Drivetrain extends SubsystemBase {
     m_frontRight.setDesiredState(swerveModuleStates[1]);
     m_backLeft.setDesiredState(swerveModuleStates[2]);
     m_backRight.setDesiredState(swerveModuleStates[3]);
+
+    frontLeftState = swerveModuleStates[0];
+    frontRightState = swerveModuleStates[1];
+    backLeftState = swerveModuleStates[2];
+    backRightState = swerveModuleStates[3];
+
     }
 
       /** Updates the field relative position of the robot. */
@@ -119,6 +136,6 @@ public class Drivetrain extends SubsystemBase {
     }
   
   public Command driveCommand(CommandXboxController controller) {
-    return run(() -> this.drive(controller.getLeftY() * -1, controller.getLeftX(), controller.getRightX(), false, 0.02));
+    return run(() -> this.drive(controller.getLeftY() * -1, controller.getLeftX() * -1, controller.getRightY(), false, 10));
   }
 }
